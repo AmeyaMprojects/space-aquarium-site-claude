@@ -95,7 +95,7 @@ const Gas = {
       this.BG[i * 3] = 5 + 3 * (1 - t) + d3 * 30 * tint;
       this.BG[i * 3 + 1] = 4 + 3 * t + d3 * 18 * (1 - tint);
       this.BG[i * 3 + 2] = 12 + 4 * (1 - t) + d3 * 34;
-      this.mask[i] = Math.pow(clamp((fbm(X * 1.8 + 5, Y * 1.8 + 9, 5) - .4) * 3.2, 0, 1), 1.2);
+      this.mask[i] = Math.pow(clamp((fbm(X * 1.8 + 5, Y * 1.8 + 9, 5) - .44) * 3.4, 0, 1), 1.5);
       this.hue[i] = clamp((fbm(X * 1.1 + 20, Y * 1.1 - 4, 3) - .3) / .4, 0, .999);
     }
     // a divergence-free flow: velocity from the curl of a few travelling sine waves
@@ -116,7 +116,7 @@ const Gas = {
   spawn(i) {
     const W = Sp.W, H = Sp.H;
     let x = 0, y = 0;
-    for (let t = 0; t < 16; t++) { x = rand() * W; y = rand() * H; if (rand() < this.mask[this.cell(x, y)] * 1.15 + .03) break; }
+    for (let t = 0; t < 16; t++) { x = rand() * W; y = rand() * H; if (rand() < this.mask[this.cell(x, y)] * 1.1 + .01) break; }
     const c = this.cell(x, y);
     this.px[i] = x; this.py[i] = y; this.vx[i] = 0; this.vy[i] = 0;
     this.age[i] = 0; this.life[i] = 9 + rand() * 15;
@@ -166,7 +166,6 @@ const Gas = {
       B[c] += (col[2] + (HOT[2] - col[2]) * hot) * w;
     }
     this.diffuse(R); this.diffuse(G); this.diffuse(B);
-    if (Sp.frame & 1) { this.diffuse(R); this.diffuse(G); this.diffuse(B); }
   },
   diffuse(A) {                                                   // one [1 2 1] pass each way: the gas spreads
     const { gw, gh, tmp } = this;
@@ -186,7 +185,7 @@ const Gas = {
     const { R, G, B, BG, out, tone, gw, gh, GS } = this, N = gw * gh, k = 256 * 1.6;
     for (let i = 0, j = 0, q = 0; i < N; i++, j += 4, q += 3) {
       // tone-map brightness, keep the hue: dense gas glows, it doesn't bleach to white
-      const L = R[i] + G[i] + B[i], v = L > 1e-4 ? 640 * tone[min(2047, (L * k * .42) | 0)] / L : 0;
+      const L = R[i] + G[i] + B[i], x = L * .42, x2 = x * x / (x + .55), v = L > 1e-4 ? 560 * tone[min(2047, (x2 * k) | 0)] / L : 0;
       out[j] = BG[q] + min(245, R[i] * v);
       out[j + 1] = BG[q + 1] + min(245, G[i] * v);
       out[j + 2] = BG[q + 2] + min(245, B[i] * v);
