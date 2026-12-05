@@ -70,7 +70,7 @@ const UI = (() => {
   let p5i, stage, handle, readout, drag = null, lastMove = 0;
 
   const toCanvas = e => [e.clientX / innerWidth * Sp.W, e.clientY / innerHeight * Sp.H];
-  const grabR = () => Math.max(Sp.hole.rs * 2.8, 26 * Sp.W / innerWidth);
+  const grabR = () => Math.max(Sp.hole.rs * 6.2, 44 * Sp.W / innerWidth);   // the whole glowing disk is a handle
   const overHole = (x, y) => hyp(x - Sp.hole.x, y - Sp.hole.y) < grabR();
 
   function togglePause() {

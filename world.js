@@ -92,10 +92,10 @@ const Gas = {
       const X = x * GS * sc, Y = y * GS * sc, t = y / gh;
       const d = fbm(X * 2.6 + 3, Y * 2.6 + 1, 5), d3 = d * d * d;
       const tint = fbm(X * 1.1 + 40, Y * 1.1 + 2, 3);
-      this.BG[i * 3] = 5 + 3 * (1 - t) + d3 * 30 * tint;
-      this.BG[i * 3 + 1] = 4 + 3 * t + d3 * 18 * (1 - tint);
-      this.BG[i * 3 + 2] = 12 + 4 * (1 - t) + d3 * 34;
-      this.mask[i] = Math.pow(clamp((fbm(X * 1.8 + 5, Y * 1.8 + 9, 5) - .44) * 3.4, 0, 1), 1.5);
+      this.BG[i * 3] = 5 + 3 * (1 - t) + d3 * 14 * tint;
+      this.BG[i * 3 + 1] = 4 + 3 * t + d3 * 9 * (1 - tint);
+      this.BG[i * 3 + 2] = 12 + 4 * (1 - t) + d3 * 16;
+      this.mask[i] = Math.pow(clamp((fbm(X * 1.8 + 5, Y * 1.8 + 9, 5) - .53) * 4, 0, 1), 1.6);
       this.hue[i] = clamp((fbm(X * 1.1 + 20, Y * 1.1 - 4, 3) - .3) / .4, 0, .999);
     }
     // a divergence-free flow: velocity from the curl of a few travelling sine waves
@@ -106,7 +106,7 @@ const Gas = {
       this.flow.push({ kx: cos(ang) * k, ky: sin(ang) * k, w, p: rand() * TAU, A: 16 * Sp.S * amp / k });
     }
     // tracers
-    const n = this.n = Math.round(clamp(W * H / 105, 3000, 12000) * Sp.detail);
+    const n = this.n = Math.round(clamp(W * H / 160, 2000, 8000) * Sp.detail);
     this.px = new Float32Array(n); this.py = new Float32Array(n); this.vx = new Float32Array(n); this.vy = new Float32Array(n);
     this.age = new Float32Array(n); this.life = new Float32Array(n); this.L = new Uint8Array(n);
     for (let i = 0; i < n; i++) { this.spawn(i); this.age[i] = rand() * this.life[i]; }
@@ -185,7 +185,7 @@ const Gas = {
     const { R, G, B, BG, out, tone, gw, gh, GS } = this, N = gw * gh, k = 256 * 1.6;
     for (let i = 0, j = 0, q = 0; i < N; i++, j += 4, q += 3) {
       // tone-map brightness, keep the hue: dense gas glows, it doesn't bleach to white
-      const L = R[i] + G[i] + B[i], x = L * .42, x2 = x * x / (x + .55), v = L > 1e-4 ? 560 * tone[min(2047, (x2 * k) | 0)] / L : 0;
+      const L = R[i] + G[i] + B[i], x = L * .42, x2 = x * x / (x + .9), v = L > 1e-4 ? 400 * tone[min(2047, (x2 * k) | 0)] / L : 0;
       out[j] = BG[q] + min(245, R[i] * v);
       out[j + 1] = BG[q + 1] + min(245, G[i] * v);
       out[j + 2] = BG[q + 2] + min(245, B[i] * v);
